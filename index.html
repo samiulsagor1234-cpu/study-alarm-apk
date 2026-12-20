@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ডেইলি রুটিন ও স্টাডি টাইমার</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --soft: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.18);
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+    }
+    .header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .progress-bar-bg {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .timer-box {
+      background: var(--soft);
+      border: 1px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .active-session-badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .clock {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin: 6px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.05s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-start { background: var(--primary); color: #fff; }
+    .btn-pause { background: var(--accent); color: #fff; }
+    .btn-resume { background: #0284c7; color: #fff; }
+    .btn-complete { background: #16a34a; color: #fff; }
+    .btn-reset { background: #e2e8f0; color: var(--text); }
+    .routine-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: var(--soft);
+      gap: 10px;
+    }
+    .routine-title { font-weight: 700; }
+    .routine-sub { font-size: 0.83rem; color: var(--muted); }
+    .pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .log-list {
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .log-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .small-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+  </style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>ডেইলি রুটিন ও স্টাডি অ্যালার্ম</h1>
+      <p>সেশন অনুযায়ী অ্যালার্ম সেট করুন, বিরতিতে পজ করুন এবং মোট পড়ার হিসাব রাখুন</p>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">আজকের মোট পড়া</div>
+        <div class="stat-value" id="totalDoneText">০ ঘণ্টা ০ মিনিট</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">দৈনিক টার্গেট</div>
+        <div class="stat-value">৬ ঘণ্টা ১০ মিনিট</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">আজকের বিরতি (Pause)</div>
+        <div class="stat-value" id="pauseCountText">০ বার</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div style="display:flex; justify-content:space-between; font-size:0.9rem; font-weight:600;">
+        <span>টার্গেট অগ্রগতি</span>
+        <span id="progressPercentText">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>অ্যালার্ম ও স্টাডি টাইমার সেট করুন</h2>
+      <div class="form-grid">
+        <div>
+          <label for="sessionSelect">কোন সময়ের সেশন?</label>
+          <select id="sessionSelect">
+            <option value="ফজর বাদ|90">ফজর বাদ (১ ঘণ্টা ৩০ মিনিট)</option>
+            <option value="কলেজ টাইম ও যোহর/আসর|120">কলেজ টাইম + যোহর ও আসর (২ ঘণ্টা)</option>
+            <option value="মাগরিব বাদ|40">মাগরিব বাদ (৪০ মিনিট)</option>
+            <option value="এশা বাদ|120">এশা বাদ (২ ঘণ্টা)</option>
+          </select>
+        </div>
+        <div>
+          <label for="durationMin">পড়ার সময় (মিনিট)</label>
+          <input type="number" id="durationMin" min="1" max="600" value="90" />
+        </div>
+        <div>
+          <label for="alarmClockTime">অ্যালার্ম ঘড়ির সময় (ঐচ্ছিক)</label>
+          <input type="time" id="alarmClockTime" />
+        </div>
+      </div>
+
+      <div class="timer-box">
+        <div class="active-session-badge" id="activeSessionLabel">সেশন: ফজর বাদ</div>
+        <div class="clock" id="clockDisplay">01:30:00</div>
+        <div class="status-text" id="statusText">শুরু করতে নিচের বাটনে চাপ দিন</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-start" id="startBtn" onclick="startSession()">অ্যালার্ম ও টাইমার শুরু</button>
+        <button class="btn-pause" id="pauseBtn" onclick="pauseSession()" disabled>পজ করুন (বিরতি)</button>
+        <button class="btn-resume" id="resumeBtn" onclick="resumeSession()" disabled>আবার পড়া শুরু (এন্টার)</button>
+        <button class="btn-complete" id="completeBtn" onclick="completeSession(false)" disabled>সম্পন্ন ও যোগ করুন</button>
+        <button class="btn-reset" id="resetBtn" onclick="resetSession()">রিসেট</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>আপনার ডেইলি রুটিন</h2>
+      <div class="routine-item">
+        <div>
+          <div class="routine-title">ফজর বাদ</div>
+          <div class="routine-sub">নির্ধারিত পড়া</div>
+        </div>
+        <span class="pill" id="pill-ফজর বাদ">১ ঘ ৩০ মি / ১ ঘ ৩০ মি</span>
+      </div>
+      <div class="routine-item">
+        <div>
+          <div class="routine-title">কলেজ টাইম</div>
+          <div class="routine-sub">২ ঘণ্টা পড়া + মসজিদে যোহর ও আসর</div>
+        </div>
+        <span class="pill" id="pill-কলেজ টাইম ও যোহর/আসর">০ মি / ২ ঘ</span>
+      </div>
+      <div class="routine-item">
+        <div>
+          <div class="routine-title">মাগরিব বাদ</div>
+          <div class="routine-sub">নির্ধারিত পড়া</div>
+        </div>
+        <span class="pill" id="pill-মাগরিব বাদ">০ মি / ৪০ মি</span>
+      </div>
+      <div class="routine-item">
+        <div>
+          <div class="routine-title">এশা বাদ</div>
+          <div class="routine-sub">নির্ধারিত পড়া</div>
+        </div>
+        <span class="pill" id="pill-এশা বাদ">০ মি / ২ ঘ</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>আজকের সেশন লগ</h2>
+      <div class="log-list" id="logList">
+        <div class="status-text">এখনো কোনো সেশন যুক্ত হয়নি।</div>
+      </div>
+      <button class="small-danger" onclick="clearTodayData()">আজকের হিসাব মুছুন</button>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_SECONDS = (6 * 60 + 10) * 60;
+    const SESSION_TARGETS_MIN = {
+      "ফজর বাদ": 90,
+      "কলেজ টাইম ও যোহর/আসর": 120,
+      "মাগরিব বাদ": 40,
+      "এশা বাদ": 120
+    };
+
+    const todayKey = "studyRoutine_" + new Date().toISOString().slice(0, 10);
+    let state = loadState();
+
+    let timerInterval = null;
+    let alarmCheckInterval = null;
+    let remainingSeconds = 90 * 60;
+    let initialSeconds = 90 * 60;
+    let isRunning = false;
+    let isPaused = false;
+    let currentSessionName = "ফজর বাদ";
+    let sessionPauses = 0;
+
+    function loadState() {
+      const saved = localStorage.getItem(todayKey);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return {
+        totalSecondsDone: 0,
+        totalPauses: 0,
+        bySession: {
+          "ফজর বাদ": 0,
+          "কলেজ টাইম ও যোহর/আসর": 0,
+          "মাগরিব বাদ": 0,
+          "এশা বাদ": 0
+        },
+        logs: []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(todayKey, JSON.stringify(state));
+    }
+
+    function formatHMS(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function formatHMText(sec) {
+      const totalMin = Math.floor(sec / 60);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${h} ঘণ্টা ${m} মিনিট`;
+    }
+
+    function formatShortMin(sec, targetMin) {
+      const doneMin = Math.floor(sec / 60);
+      const fmt = (mins) => {
+        if (mins >= 60) {
+          const h = Math.floor(mins / 60);
+          const m = mins % 60;
+          return m > 0 ? `${h} ঘ ${m} মি` : `${h} ঘ`;
+        }
+        return `${mins} মি`;
+      };
+      return `${fmt(doneMin)} / ${fmt(targetMin)}`;
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          ctx.close();
+        }, 900);
+      } catch (e) {}
+    }
+
+    function updateDashboard() {
+      document.getElementById("totalDoneText").textContent = formatHMText(state.totalSecondsDone);
+      document.getElementById("pauseCountText").textContent = `${state.totalPauses} বার`;
+
+      const pct = Math.min(100, Math.round((state.totalSecondsDone / TARGET_SECONDS) * 100));
+      document.getElementById("progressPercentText").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      for (const [name, targetMin] of Object.entries(SESSION_TARGETS_MIN)) {
+        const el = document.getElementById("pill-" + name);
+        if (el) {
+          el.textContent = formatShortMin(state.bySession[name] || 0, targetMin);
+        }
+      }
+
+      const logList = document.getElementById("logList");
+      if (!state.logs.length) {
+        logList.innerHTML = `<div class="status-text">এখনো কোনো সেশন যুক্ত হয়নি।</div>`;
+      } else {
+        logList.innerHTML = state.logs
+          .slice()
+          .reverse()
+          .map(item => `
+            <div class="log-item">
+              <div><strong>${item.session}</strong> — ${item.durationText} (বিরতি: ${item.pauses} বার)</div>
+              <div style="color:#64748b;">${item.time}</div>
+            </div>
+          `)
+          .join("");
+      }
+    }
+
+    function syncDurationFromSelect() {
+      if (isRunning || isPaused) return;
+      const [name, minStr] = document.getElementById("sessionSelect").value.split("|");
+      currentSessionName = name;
+      const mins = Math.max(1, parseInt(minStr, 10) || 30);
+      document.getElementById("durationMin").value = mins;
+      initialSeconds = mins * 60;
+      remainingSeconds = initialSeconds;
+      document.getElementById("activeSessionLabel").textContent = `সেশন: ${currentSessionName}`;
+      document.getElementById("clockDisplay").textContent = formatHMS(remainingSeconds);
+      document.getElementById("statusText").textContent = "শুরু করতে নিচের বাটনে চাপ দিন";
+    }
+
+    document.getElementById("sessionSelect").addEventListener("change", syncDurationFromSelect);
+    document.getElementById("durationMin").addEventListener("input", () => {
+      if (isRunning || isPaused) return;
+      const mins = Math.max(1, parseInt(document.getElementById("durationMin").value, 10) || 1);
+      initialSeconds = mins * 60;
+      remainingSeconds = initialSeconds;
+      document.getElementById("clockDisplay").textContent = formatHMS(remainingSeconds);
+    });
+
+    function startSession() {
+      const [name] = document.getElementById("sessionSelect").value.split("|");
+      currentSessionName = name;
+      const mins = Math.max(1, parseInt(document.getElementById("durationMin").value, 10) || 1);
+
+      if (!isPaused) {
+        initialSeconds = mins * 60;
+        remainingSeconds = initialSeconds;
+        sessionPauses = 0;
+      }
+
+      isRunning = true;
+      isPaused = false;
+
+      document.getElementById("activeSessionLabel").textContent = `সেশন: ${currentSessionName}`;
+      document.getElementById("startBtn").disabled = true;
+      document.getElementById("pauseBtn").disabled = false;
+      document.getElementById("resumeBtn").disabled = true;
+      document.getElementById("completeBtn").disabled = false;
+      document.getElementById("statusText").textContent = `${currentSessionName} — পড়া চলছে...`;
+
+      const targetClock = document.getElementById("alarmClockTime").value;
+      if (targetClock) {
+        clearInterval(alarmCheckInterval);
+        alarmCheckInterval = setInterval(() => {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          if (`${hh}:${mm}` === targetClock) {
+            playBeep();
+            alert(`অ্যালার্ম! নির্ধারিত সময় (${targetClock}) হয়েছে — ${currentSessionName}`);
+            clearInterval(alarmCheckInterval);
+          }
+        }, 5000);
+      }
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        document.getElementById("clockDisplay").textContent = formatHMS(remainingSeconds);
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          playBeep();
+          completeSession(true);
+        }
+      }, 1000);
+    }
+
+    function pauseSession() {
+      if (!isRunning) return;
+      clearInterval(timerInterval);
+      isRunning = false;
+      isPaused = true;
+      sessionPauses++;
+      state.totalPauses++;
+      saveState();
+      updateDashboard();
+
+      document.getElementById("pauseBtn").disabled = true;
+      document.getElementById("resumeBtn").disabled = false;
+      document.getElementById("statusText").textContent = `পজ করা হয়েছে (বিরতি #${sessionPauses}) — ফিরে এসে 'আবার পড়া শুরু (এন্টার)' চাপুন`;
+    }
+
+    function resumeSession() {
+      if (!isPaused) return;
+      isRunning = true;
+      isPaused = false;
+      document.getElementById("pauseBtn").disabled = false;
+      document.getElementById("resumeBtn").disabled = true;
+      document.getElementById("statusText").textContent = `${currentSessionName} — আবার পড়া শুরু হয়েছে`;
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        document.getElementById("clockDisplay").textContent = formatHMS(remainingSeconds);
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          playBeep();
+          completeSession(true);
+        }
+      }, 1000);
+    }
+
+    function completeSession(autoFinished) {
+      clearInterval(timerInterval);
+      clearInterval(alarmCheckInterval);
+      const spentSeconds = Math.max(1, initialSeconds - Math.max(0, remainingSeconds));
+
+      state.totalSecondsDone += spentSeconds;
+      state.bySession[currentSessionName] = (state.bySession[currentSessionName] || 0) + spentSeconds;
+
+      const nowTime = new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
+      state.logs.push({
+        session: currentSessionName,
+        durationText: formatHMText(spentSeconds),
+        pauses: sessionPauses,
+        time: nowTime
+      });
+
+      saveState();
+      updateDashboard();
+
+      if (autoFinished) {
+        alert(`${currentSessionName} সেশনের সময় শেষ! ${formatHMText(spentSeconds)} মোট পড়ার সাথে যোগ হয়েছে।`);
+      } else {
+        alert(`${formatHMText(spentSeconds)} আপনার আজকের মোট পড়ার সাথে যোগ হয়েছে।`);
+      }
+
+      resetSession();
+    }
+
+    function resetSession() {
+      clearInterval(timerInterval);
+      clearInterval(alarmCheckInterval);
+      isRunning = false;
+      isPaused = false;
+      sessionPauses = 0;
+
+      document.getElementById("startBtn").disabled = false;
+      document.getElementById("pauseBtn").disabled = true;
+      document.getElementById("resumeBtn").disabled = true;
+      document.getElementById("completeBtn").disabled = true;
+      syncDurationFromSelect();
+    }
+
+    function clearTodayData() {
+      if (!confirm("আজকের সব পড়ার হিসাব ও লগ মুছে ফেলতে চান?")) return;
+      localStorage.removeItem(todayKey);
+      state = loadState();
+      updateDashboard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && isPaused && !document.getElementById("resumeBtn").disabled) {
+        e.preventDefault();
+        resumeSession();
+      }
+    });
+
+    syncDurationFromSelect();
+    updateDashboard();
+  </script>
+</body>
+</html>
