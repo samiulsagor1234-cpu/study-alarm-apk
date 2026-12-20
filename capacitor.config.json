@@ -1,0 +1,8 @@
+{
+  "appId": "com.studyroutine.alarm",
+  "appName": "ডেইলি স্টাডি",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

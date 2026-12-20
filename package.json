@@ -1,0 +1,18 @@
+{
+  "name": "daily-study-routine-apk",
+  "version": "1.0.0",
+  "description": "Daily Routine and Study Alarm Android APK wrapper powered by Capacitor",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
